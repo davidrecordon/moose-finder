@@ -92,9 +92,19 @@ def write_gallery(day: str, results: list[PhotoResult], manifest: dict) -> Path:
                     f'width:{(x2 - x1) / width:.2%};height:{(y2 - y1) / height:.2%}"></span>'
                 )
             link = html.escape(manifest.get("photos", {}).get(r.photo, ""))
+            # Pet Camp's copy first, so the page also works away from this folder
+            # (another device, a preview pane); the cached copy takes over if
+            # that fails to load (offline, or the upload has gone).
+            local = f"../cache/{day}/{html.escape(r.photo)}"
+            source = f'src="{local}"'
+            if link:
+                source = (
+                    f'src="{link}" data-local="{local}" '
+                    'onerror="this.onerror=null;this.src=this.dataset.local"'
+                )
             tiles.append(
                 f'<figure><a href="{link or "#"}"><span class="frame">'
-                f'<img loading="lazy" src="../cache/{day}/{html.escape(r.photo)}" alt="">{box}'
+                f'<img loading="lazy" {source} alt="">{box}'
                 f"</span></a><figcaption>{html.escape(describe(r))}</figcaption></figure>"
             )
         if tiles:
